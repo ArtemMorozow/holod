@@ -40,11 +40,12 @@ cargo build --release --locked
 
 When you push a `vX.Y.Z` tag, GitHub Actions uses an Apple Silicon `macos-26` runner to build `Holod.app`, package it in a DMG, and publish the disk image under the release's **Assets**. The tag version must match the `holod` package version in `Cargo.toml` and `Cargo.lock`. Standard GitHub-hosted runners are free for public repositories. [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
 
-Make sure GitHub Actions is enabled, then tag and push the commit containing the workflow and the correct version. For version 0.1.6, use these commands.
+Merge the version bump into `main` before creating the tag. Only the repository owner can push a version tag, and GitHub prevents moving or deleting it once created. Fetch `main` and verify that it contains the intended version before tagging it. For example, to publish version 0.1.7, use these commands.
 
 ```sh
-git tag -a v0.1.6 -m "Holod 0.1.6"
-git push origin v0.1.6
+git fetch origin main
+git tag -a v0.1.7 -m "Holod 0.1.7" origin/main
+git push origin refs/tags/v0.1.7
 ```
 
 The default is ad hoc signing. For Developer ID signing and notarization, add these values under **Settings → Secrets and variables → Actions**.
