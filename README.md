@@ -1,122 +1,126 @@
 # Holod
 
-Нативный переключатель окон для macOS на Apple Silicon. Получает список окон через Accessibility API и позволяет выбрать отдельное окно приложения.
+**English** · [Русский](README.ru.md)
 
-## Установка на macOS
+A native window switcher for Apple Silicon Macs. Holod uses the Accessibility API to list windows and lets you switch directly to a specific window.
 
-Требуются Apple Silicon и macOS 26 или новее.
+## Install on macOS
 
-1. Скачайте `holod-<версия>-macos-arm64.dmg` из раздела **Assets** последнего релиза. Откройте образ и перетащите **Holod** в **Программы (Applications)**. [Скачать Holod](https://github.com/ArtemMorozow/holod/releases/latest)
-2. Откройте Holod из «Программ». При первом запуске нажмите **Open System Settings**. В «Конфиденциальность и безопасность → Универсальный доступ» включите Holod. Если его нет в списке, нажмите «+» и выберите `/Applications/Holod.app`.
-3. Снова откройте Holod. Нажмите сочетание вроде `⌃⌥K` или дважды быстро нажмите и отпустите одну клавишу, например `⌘ → ⌘`. Выберите **Save Shortcut**. Кнопка **Skip** оставляет двойное нажатие `Option`.
-4. Если хотите, чтобы Holod открывался при входе в macOS, выберите **Start at Login**. Кнопка **Not Now** закрывает предложение. Позже автозапуск можно включить через **Start at Login** в меню снежинки.
-5. В строке меню появится снежинка с буквой **H**. Откройте панель своим сочетанием или через **Search Windows**. Завершить приложение можно через **Quit Holod** в меню снежинки или `⌘Q` в панели поиска.
+Requires Apple Silicon and macOS 26 or later.
 
-Если macOS блокирует сборку с подписью ad hoc, после попытки запуска откройте «Системные настройки → Конфиденциальность и безопасность» и выберите **Всё равно открыть**, если кнопка доступна и вы доверяете источнику. [Справка Apple](https://support.apple.com/ru-ru/102445)
+1. Download `holod-<version>-macos-arm64.dmg` from the **Assets** section of the latest release. Open the disk image and drag **Holod** to **Applications**. [Download Holod](https://github.com/ArtemMorozow/holod/releases/latest)
+2. Open Holod from Applications. On first launch, click **Open System Settings**. Under **Privacy & Security → Accessibility**, turn on access for Holod. If it is missing from the list, click **+** and select `/Applications/Holod.app`.
+3. Open Holod again. Press a shortcut such as `⌃⌥K`, or quickly press and release the same key twice, for example `⌘ → ⌘`. Click **Save Shortcut**. Click **Skip** to keep the default double-tap of `Option`.
+4. To launch Holod when you log in to macOS, click **Start at Login**. Click **Not Now** to dismiss the prompt. You can enable **Start at Login** later from the snowflake menu.
+5. A snowflake with an **H** appears in the menu bar. Open the panel with your shortcut or choose **Search Windows**. To quit, choose **Quit Holod** from the snowflake menu or press `⌘Q` in the search panel.
 
-## Обновление
+If macOS blocks an ad hoc-signed build, try opening it once, then go to **System Settings → Privacy & Security**. If **Open Anyway** is available and you trust the source, click it. [Apple Support](https://support.apple.com/en-us/102445)
 
-Скачайте новый DMG из GitHub Releases. Выберите **Quit Holod** в меню снежинки, откройте DMG и перетащите Holod в **Программы**. В Finder выберите **Заменить**, затем откройте Holod из «Программ». Если macOS снова запрашивает разрешение после обновления локальной подписи, откройте «Универсальный доступ». При необходимости удалите старую запись Holod, добавьте `/Applications/Holod.app` и снова запустите приложение.
+## Update
 
-## Сборка
+Download the new DMG from GitHub Releases. Choose **Quit Holod** from the snowflake menu, open the DMG, and drag Holod to **Applications**. Click **Replace** in Finder, then open Holod from Applications. If macOS prompts for permission again after the local signature changes, open **Accessibility** settings. If needed, remove the old Holod entry, add `/Applications/Holod.app`, and relaunch the app.
 
-Нужны стабильный Rust с поддержкой edition 2024 и инструменты командной строки Xcode (`xcode-select --install`).
+## Build
+
+You need stable Rust with support for the 2024 edition and the Xcode command line tools (`xcode-select --install`).
 
 ```sh
 ./packaging/macos/build.sh
 ```
 
-Скрипт использует версию из `Cargo.toml` и создаёт `dist/Holod.app` и `dist/holod-<версия>-macos-arm64.dmg`. Приложение подписывается локальной подписью ad hoc. Для распространения скачиваемой сборки Apple предусматривает подпись Developer ID и нотарификацию. [Документация Apple об упаковке приложений](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)
+The script uses the version from `Cargo.toml` and creates `dist/Holod.app` and `dist/holod-<version>-macos-arm64.dmg`. It signs the app with a local ad hoc signature. Apple provides Developer ID signing and notarization for distributing downloadable builds. [Apple's packaging documentation](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)
 
-Чтобы собрать бинарник для запуска из терминала, выполните:
+To build the binary for use from a terminal, run the following command.
 
 ```sh
 cargo build --release --locked
 ```
 
-## Выпуск на GitHub
+## Publish a GitHub release
 
-При отправке тега `vX.Y.Z` GitHub Actions на раннере `macos-26` (Apple Silicon) собирает `Holod.app`, упаковывает его в DMG и публикует образ в **Assets** релиза. Версия тега должна совпадать с версией пакета `holod` в `Cargo.toml` и `Cargo.lock`. Для публичного репозитория стандартные раннеры GitHub бесплатны. [Раннеры GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
+When you push a `vX.Y.Z` tag, GitHub Actions uses an Apple Silicon `macos-26` runner to build `Holod.app`, package it in a DMG, and publish the disk image under the release's **Assets**. The tag version must match the `holod` package version in `Cargo.toml` and `Cargo.lock`. Standard GitHub-hosted runners are free for public repositories. [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
 
-Убедитесь, что GitHub Actions включён, и отправьте тег с коммита, в котором есть workflow и нужная версия. Например, для версии 0.1.6:
+Make sure GitHub Actions is enabled, then tag and push the commit containing the workflow and the correct version. For version 0.1.6, use these commands.
 
 ```sh
 git tag -a v0.1.6 -m "Holod 0.1.6"
 git push origin v0.1.6
 ```
 
-По умолчанию используется подпись ad hoc. Для подписи Developer ID и нотарификации добавьте в **Settings → Secrets and variables → Actions** следующие значения:
+The default is ad hoc signing. For Developer ID signing and notarization, add these values under **Settings → Secrets and variables → Actions**.
 
-| Имя | Тип | Значение |
+| Name | Type | Value |
 | --- | --- | --- |
 | `HOLOD_NOTARIZE` | Variable | `true` |
-| `HOLOD_SIGN_IDENTITY` | Variable | Имя или SHA-1 сертификата Developer ID Application |
-| `HOLOD_SIGN_P12_BASE64` | Secret | Сертификат с закрытым ключом в `.p12`, закодированный в Base64 |
-| `HOLOD_SIGN_P12_PASSWORD` | Secret | Пароль экспорта `.p12` |
-| `HOLOD_NOTARY_KEY` | Secret | Полное содержимое файла API-ключа команды Apple `.p8` |
-| `HOLOD_NOTARY_KEY_ID` | Secret | Key ID ключа |
-| `HOLOD_NOTARY_ISSUER_ID` | Secret | Issuer ID ключа |
+| `HOLOD_SIGN_IDENTITY` | Variable | Developer ID Application certificate name or SHA-1 fingerprint |
+| `HOLOD_SIGN_P12_BASE64` | Secret | Base64-encoded `.p12` certificate with its private key |
+| `HOLOD_SIGN_P12_PASSWORD` | Secret | `.p12` export password |
+| `HOLOD_NOTARY_KEY` | Secret | Full contents of the Apple team API key `.p8` file |
+| `HOLOD_NOTARY_KEY_ID` | Secret | API key ID |
+| `HOLOD_NOTARY_ISSUER_ID` | Secret | API key issuer ID |
 
-В этом режиме GitHub Actions загружает подписанный DMG в сервис нотарификации Apple и прикрепляет билет к образу до публикации. [Developer ID](https://developer.apple.com/developer-id/) · [Нотарификация Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+With these settings, GitHub Actions uploads the signed DMG to Apple's notarization service and staples the notarization ticket to the disk image before publishing it. [Developer ID](https://developer.apple.com/developer-id/) · [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 
-## Разрешение macOS
+## macOS permissions
 
-Для запуска из терминала разрешите доступ приложению терминала в «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ» и полностью перезапустите терминал. Если macOS показывает в списке сам бинарник, добавьте `target/release/holod`. Разрешение нужно для чтения списка окон, переключения между ними и распознавания двойных нажатий. [Инструкция Apple](https://support.apple.com/guide/mac-help/mh43185/mac)
+To run Holod from a terminal, grant your terminal app access in **System Settings → Privacy & Security → Accessibility**, then quit and reopen the terminal app. If macOS lists the binary itself, add `target/release/holod`. Holod uses this permission to list and switch windows and detect double taps. [Apple's Accessibility instructions](https://support.apple.com/guide/mac-help/mh43185/mac)
 
 ## CLI
 
 ```sh
 ./target/release/holod list
-./target/release/holod focus '<id из первого столбца>'
+./target/release/holod focus '<id from the first column>'
 ```
 
-`list` выводит три столбца через табуляцию: ID, приложение и заголовок. Используйте свежий ID. Он может измениться при переименовании, перемещении или изменении размера окна либо при перезапуске приложения или пересборке бинарника. Если несколько окон одного приложения имеют одинаковые доступные метаданные, список показывает отдельные ID с порядковыми номерами, а `focus` сообщает о неоднозначности. Переместите одно из окон и обновите список.
+`list` prints three tab-separated columns for the ID, app, and title. Use a fresh ID. It can change when a window is renamed, moved, or resized, when the app restarts, or when the binary is rebuilt. If several windows from the same app have identical accessible metadata, the list shows distinct IDs with numeric suffixes, and `focus` reports an ambiguity. Move one of the windows and refresh the list.
 
-В список попадают обычные окна и диалоги, которые пользовательские приложения публикуют в Accessibility. Системные окна, служебные панели и приложения, не ответившие в пределах тайм-аута, пропускаются. Для диагностики можно запустить CLI с `RUST_LOG=debug`.
+The list includes standard windows and dialogs that apps expose through Accessibility. Holod skips system windows, utility panels, and apps that time out. Run the CLI with `RUST_LOG=debug` for diagnostics.
 
-## Панель поиска
+## Search panel
 
 ```sh
 ./target/release/holod gui
 ```
 
-Панель использует Liquid Glass и требует macOS 26 или новее. Запуск без аргументов также включает поиск. Процесс работает без значка в Dock. По умолчанию панель открывает двойное быстрое нажатие и отпускание `Option`. Подходит левая или правая клавиша. Повторное нажатие сочетания скрывает панель.
+The panel uses Liquid Glass and requires macOS 26 or later. Running Holod without arguments also starts the search interface. The process runs without a Dock icon. By default, quickly press and release either `Option` key twice to open the panel. Repeat the shortcut to hide it.
 
-Чтобы переназначить сочетание, выберите **Change Shortcut…** в меню снежинки, нажмите новые клавиши и выберите **Save Shortcut**. Кнопка **Use Double Option** возвращает двойное нажатие `Option`. Действующее сочетание сохраняется между запусками.
+To reassign the shortcut, choose **Change Shortcut…** from the snowflake menu, press the new keys, and click **Save Shortcut**. **Use Double Option** restores the double-tap of `Option`. Holod keeps your shortcut between launches.
 
-Для двойного нажатия подходят `Command`, `Option`, `Control`, `Shift` и обычные клавиши. Обычная клавиша продолжает действовать и в активном приложении. В окне настройки `Esc`, `Return` и `Tab` используются для управления диалогом.
+You can double-tap `Command`, `Option`, `Control`, `Shift`, or a regular key. A regular key still works in the active app. In the shortcut dialog, `Esc`, `Return`, and `Tab` control the dialog.
 
-При открытии выделено предыдущее окно. Недавно посещённые окна идут выше, а текущее окно находится в конце. Holod запоминает переключения с момента запуска, в том числе между окнами одного приложения. Строки компактнее, поэтому одновременно видно около десяти результатов.
+When the panel opens, the previously used window is selected. Recent windows appear higher in the list, and the current window is last. Holod tracks switches since launch, including switches between windows of the same app. The compact rows fit about ten results at once.
 
-Введите часть заголовка или названия приложения. Результаты сохраняют порядок по недавнему использованию. Стрелки `↑` и `↓` меняют выбор, `Enter` или двойной щелчок переключает на окно. Панель закрывается по `Esc` или при переходе фокуса на другое окно. Для завершения процесса нажмите `Ctrl+C` в терминале, из которого его запустили.
+Type part of a window title or app name. Results stay ordered by recency. Press `↑` or `↓` to change the selection, then press `Enter` or double-click to switch to the window. Press `Esc` or focus another window to dismiss the panel. To stop the process, press `Ctrl+C` in the terminal where you started it.
 
-Поиск понимает запросы, набранные в английской раскладке вместо русской и наоборот. Например, `мы-сщву` и `мы-сжву` найдут VS Code. Если точных совпадений нет, поиск допускает одну неверную клавишу после смены раскладки в запросах из пяти или более букв.
+Search recognizes queries typed with an English keyboard layout in place of a Russian one and vice versa. For example, `мы-сщву` and `мы-сжву` both find VS Code. If there are no exact matches, search allows one mistyped key after converting the layout for queries of five or more letters.
 
-Нажмите `⌘W` в панели, чтобы закрыть выделенное окно. Панель выделит соседний результат, пока фокус остаётся в поиске. Если приложение запрашивает подтверждение, завершите закрытие в его диалоге.
+Press `⌘W` in the panel to close the selected window. The panel selects a neighboring result while search retains focus. If the app asks for confirmation, complete the action in its dialog.
 
 ## Spaces
 
-При переключении macOS может перейти в Space, где уже открыто окно приложения. Включите параметр «При переключении на приложение переключаться на пространство с открытыми окнами этого приложения» в «Системные настройки → Рабочий стол и Dock → Mission Control». Через публичные API нельзя адресовать произвольный Space по ID. Если macOS не переводит фокус на выбранное окно, перейдите в нужный Space и повторите запрос. [Справка Apple о Spaces](https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac)
+When switching windows, macOS can move to a Space where the app already has a window. Turn on **When switching to an application, switch to a Space with open windows for the application** under **System Settings → Desktop & Dock → Mission Control**. The public APIs offer no way to address an arbitrary Space by ID. If macOS leaves focus on the current window, move to the target Space and try again. [Apple's Spaces guide](https://support.apple.com/guide/mac-help/work-in-multiple-spaces-mh14112/mac)
 
-## Ручная проверка
+## Manual testing
 
-1. Откройте два окна VS Code с разными заголовками и убедитесь, что `list` показывает отдельный ID для каждого.
-2. По очереди вызовите `focus` для обоих окон. Повторите со свёрнутым окном, окном другого приложения и окном на другом обычном Space.
-3. Закройте окно и повторите `focus` со старым ID. Проверьте сообщение об ошибке и ненулевой код завершения.
-4. Запустите `list` из процесса без доступа к Accessibility и проверьте подсказку о разрешении.
-5. Запустите `gui` и дважды нажмите `Option` в другом приложении. Сразу начните печатать, пока загружается список. Убедитесь, что первый символ попал в поиск, стрелки меняют выделение, `Enter` переключает на выделенное окно, а `Esc` закрывает панель. Откройте панель снова и проверьте, что она также закрывается при щелчке по другому окну и при переключении через `⌘Tab`. Проверьте, что удержание `Option` и сочетание `Option+←` оставляют панель закрытой.
-6. После запуска Holod вручную переключитесь между двумя окнами одного приложения и окном другого приложения. Откройте панель. Проверьте, что первым выделено предыдущее окно, а фильтрация сохраняет порядок. Нажмите `Enter`, затем снова вызовите панель и проверьте, что первым стало окно, из которого вы переключились.
-7. Откройте панель, введите часть названия двух тестовых окон и выделите одно из них. Нажмите `⌘W` и проверьте, что закрылось только выделенное окно, а запрос и панель сохранились. Повторите с окном, которому требуется подтверждение сохранения.
-8. Из одного окна VS Code откройте Holod и выберите второе окно VS Code. Проверьте, что панель скрылась и ввод сразу поступает во второе окно. Повторите переход в обратную сторону и затем в окно другого приложения.
-9. На первом запуске после выдачи «Универсального доступа» выберите **Skip** и проверьте двойное нажатие `Option`. Перезапустите Holod и убедитесь, что диалог больше не появляется.
-10. Через **Change Shortcut…** нажмите `⌃⌥K`, проверьте отображение нажатых клавиш и сохраните сочетание. Проверьте открытие и скрытие панели этим сочетанием из другого приложения и после перезапуска. Откройте диалог ещё раз, нажмите другое сочетание и выберите **Cancel**. Проверьте, что `⌃⌥K` по-прежнему работает. Затем верните двойное нажатие `Option` через **Use Double Option**.
-11. Запишите `⌘ → ⌘` через **Change Shortcut…** и проверьте, что два коротких нажатия показывают и скрывают панель. Одно нажатие, удержание `Command` и сочетание `⌘C` должны оставлять панель закрытой. Повторите проверку с двойным нажатием обычной клавиши.
-12. Откройте VS Code и введите в панели поиска `vs-code`, `мы-сщву`, затем `мы-сжву`. Каждый запрос должен показать окна VS Code. Откройте окно с заголовком «Документ» и проверьте, что его можно найти запросом `ljrevtyn`.
-13. Запустите установленный Holod с чистыми настройками и выберите **Not Now** в предложении об автозапуске. Перезапустите приложение и убедитесь, что предложение больше не появляется. Включите **Start at Login** через меню снежинки и проверьте наличие Holod в объектах входа macOS. Если требуется подтверждение, завершите его в «Системных настройках». Выйдите из учётной записи и войдите снова, чтобы проверить запуск.
-14. Повторите проверку с чистыми настройками, выбрав **Start at Login** при первом запуске. Когда автозапуск включён, у пункта **Start at Login** должна появиться галочка. Удалите Holod из объектов входа в «Системных настройках» и проверьте, что пункт снова позволяет включить автозапуск.
+1. Open two VS Code windows with different titles and confirm that `list` gives each one its own ID.
+2. Run `focus` for each window in turn. Repeat with a minimized window, a window from another app, and a window on another regular Space.
+3. Close a window and run `focus` again with its old ID. Check for an error message and a nonzero exit code.
+4. Run `list` from a process without Accessibility access and check for the permission instructions.
+5. Run `gui` and double-tap `Option` in another app. Start typing while the list loads. Confirm that search captures the first character, the arrow keys change the selection, `Enter` switches to the selected window, and `Esc` dismisses the panel. Reopen the panel and check that clicking another window or switching with `⌘Tab` also dismisses it. Verify that holding `Option` or pressing `Option+←` leaves the panel closed.
+6. After launching Holod, manually switch between two windows of the same app and a window from a different app. Open the panel. Check that the previous window is selected at the top and that filtering preserves the order. Press `Enter`, then reopen the panel and verify that the window you switched away from is now first.
+7. Open the panel, type part of a title shared by two test windows, and select one. Press `⌘W` and check that only the selected window closes and that the query and panel stay open. Repeat with a window that asks you to confirm whether to save changes.
+8. Open Holod from one VS Code window and select a second VS Code window. Check that the panel closes and keyboard input immediately goes to the second window. Repeat in the opposite direction and then switch to a window from another app.
+9. On first launch after granting Accessibility access, click **Skip** and test the double-tap of `Option`. Restart Holod and make sure the dialog stays closed.
+10. Open **Change Shortcut…**, press `⌃⌥K`, check the key display, and save the shortcut. Verify that it shows and hides the panel from another app and still works after a restart. Open the dialog again, press a different shortcut, and click **Cancel**. Confirm that `⌃⌥K` still works. Then restore the double-tap of `Option` with **Use Double Option**.
+11. Record `⌘ → ⌘` in **Change Shortcut…** and verify that two quick taps show and hide the panel. A single tap, holding `Command`, and pressing `⌘C` should leave the panel closed. Repeat the test with a double-tap of a regular key.
+12. Open VS Code and enter `vs-code`, `мы-сщву`, and `мы-сжву` in the search panel. Each query should show VS Code windows. Open a window titled «Документ» and verify that the query `ljrevtyn` finds it.
+13. Launch the installed Holod with fresh settings and click **Not Now** in the login prompt. Restart the app and confirm that the prompt stays closed. Enable **Start at Login** from the snowflake menu and check that Holod appears in macOS Login Items. If macOS asks for confirmation, complete it in System Settings. Log out and back in to verify that Holod starts.
+14. Repeat with fresh settings and choose **Start at Login** on first launch. A checkmark should appear next to **Start at Login** once it is enabled. Remove Holod from Login Items in System Settings and check that the menu item lets you enable it again.
 
-## Вклад и лицензия
+## Contributing and license
 
-Для сообщений об ошибках и предложений используйте [GitHub Issues](https://github.com/ArtemMorozow/holod/issues). Если ошибка связана с переключением окон, укажите версию macOS, версию Holod и шаги воспроизведения. Изменения можно предложить через pull request.
+To report a bug or suggest a feature, use [GitHub Issues](https://github.com/ArtemMorozow/holod/issues). For window-switching bugs, include your macOS version, Holod version, and steps to reproduce. To propose changes, open a pull request.
 
-Holod распространяется по [лицензии MIT](LICENSE).
+When updating the README, keep [the Russian version](README.ru.md) in sync in the same change.
+
+Holod is available under the [MIT license](LICENSE).
