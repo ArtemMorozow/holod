@@ -5,17 +5,38 @@ name: Release Holod for macOS
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  verify-release-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require the tagged commit to be in main
+        shell: bash
+        run: |
+          if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+            echo 'The release tag must point to a commit in main.' >&2
+            exit 1
+          fi
+
   release:
+    needs: verify-release-source
     runs-on: macos-26
     timeout-minutes: 75
+    permissions:
+      contents: write
     env:
       HOLOD_RELEASE_TAG: ${{ github.ref_name }}
       RUSTUP_TOOLCHAIN: stable

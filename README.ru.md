@@ -40,11 +40,12 @@ cargo build --release --locked
 
 При отправке тега `vX.Y.Z` GitHub Actions на раннере `macos-26` (Apple Silicon) собирает `Holod.app`, упаковывает его в DMG и публикует образ в **Assets** релиза. Версия тега должна совпадать с версией пакета `holod` в `Cargo.toml` и `Cargo.lock`. Для публичного репозитория стандартные раннеры GitHub бесплатны. [Раннеры GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-github-hosted-runners-for-public-repositories)
 
-Убедитесь, что GitHub Actions включён, и отправьте тег с коммита, в котором есть workflow и нужная версия. Например, для версии 0.1.6:
+Сначала внесите изменение версии через pull request в `main`. Тег версии может отправить только владелец репозитория. После создания GitHub запрещает переносить или удалять тег. Обновите `origin/main` и убедитесь, что ветка содержит нужную версию. Например, для выпуска версии 0.1.7 выполните эти команды.
 
 ```sh
-git tag -a v0.1.6 -m "Holod 0.1.6"
-git push origin v0.1.6
+git fetch origin main
+git tag -a v0.1.7 -m "Holod 0.1.7" origin/main
+git push origin refs/tags/v0.1.7
 ```
 
 По умолчанию используется подпись ad hoc. Для подписи Developer ID и нотарификации добавьте в **Settings → Secrets and variables → Actions** следующие значения:
