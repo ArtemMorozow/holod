@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::error::Error;
 use std::ffi::c_void;
@@ -17,8 +17,8 @@ use objc2_app_kit::{
     NSApplicationActivationPolicy, NSControl, NSControlTextEditingDelegate, NSImage, NSMenu,
     NSMenuItem, NSMenuItemValidation, NSRunningApplication, NSSquareStatusItemLength, NSStatusBar,
     NSStatusItem, NSTableColumn, NSTableView, NSTableViewDataSource, NSTableViewDelegate,
-    NSTextFieldDelegate, NSTextView, NSView, NSWorkspace, NSWorkspaceApplicationKey,
-    NSWorkspaceDidActivateApplicationNotification,
+    NSTextFieldDelegate, NSTextView, NSView, NSWindowDelegate, NSWorkspace,
+    NSWorkspaceApplicationKey, NSWorkspaceDidActivateApplicationNotification,
 };
 use objc2_application_services::{AXObserver, AXUIElement};
 use objc2_core_foundation::CFString;
@@ -111,12 +111,11 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 }
 
 fn toggle_from_hotkey() {
-    DispatchQueue::main().exec_async(|| {
-        with_panel(|panel| {
-            if !panel.is_showing_dialog() {
-                panel.toggle();
-            }
-        });
+    // The AppKit monitors and Carbon's event dispatcher call this on the main thread.
+    with_panel(|panel| {
+        if !panel.is_showing_dialog() {
+            panel.toggle();
+        }
     });
 }
 
@@ -384,6 +383,7 @@ struct State {
 
 struct SearchPanel {
     view: PanelView,
+    dismiss_on_blur: Cell<bool>,
     state: RefCell<State>,
     icons: RefCell<HashMap<i32, Option<Retained<NSImage>>>>,
     generic_icon: Option<Retained<NSImage>>,
@@ -397,6 +397,8 @@ impl SearchPanel {
     fn new(mtm: MainThreadMarker, requests: Sender<Request>, shortcuts: ShortcutSettings) -> Self {
         let view = PanelView::new(mtm);
         let controller = PanelController::new(mtm);
+        view.window
+            .setDelegate(Some(ProtocolObject::from_ref(&*controller)));
         // SAFETY: SearchPanel owns the controller and clears the delegates and target on drop.
         // PanelController implements the matching one-argument action.
         unsafe {
@@ -415,6 +417,7 @@ impl SearchPanel {
         );
         Self {
             view,
+            dismiss_on_blur: Cell::new(false),
             state: RefCell::new(State::default()),
             icons: RefCell::new(HashMap::new()),
             generic_icon,
@@ -492,12 +495,19 @@ impl SearchPanel {
     }
 
     fn focus_search(&self) {
-        self.view.window.makeKeyAndOrderFront(None);
         self.view.window.makeFirstResponder(Some(&self.view.search));
+        self.dismiss_on_blur.set(true);
+        self.view.window.makeKeyAndOrderFront(None);
     }
 
     fn close(&self) {
         self.state.borrow_mut().generation += 1;
+        self.hide();
+    }
+
+    fn hide(&self) {
+        // Ordering out also resigns key status. A window switch still needs its result.
+        self.dismiss_on_blur.set(false);
         self.view.window.orderOut(None);
     }
 
@@ -619,7 +629,7 @@ impl SearchPanel {
         drop(state);
         if switching {
             // Release the key window before asking another window to take focus.
-            self.view.window.orderOut(None);
+            self.hide();
         } else {
             self.refresh_status();
         }
@@ -663,6 +673,7 @@ pub(super) fn close_selection() {
 
 impl Drop for SearchPanel {
     fn drop(&mut self) {
+        self.view.window.setDelegate(None);
         // SAFETY: The controller is still retained while the AppKit references are cleared.
         unsafe {
             self.view.search.setDelegate(None);
@@ -722,6 +733,18 @@ define_class!(
 
     // SAFETY: The implementation uses NSObject's default protocol behavior.
     unsafe impl NSObjectProtocol for PanelController {}
+
+    // SAFETY: This delegate callback matches AppKit's signature and runs on the main thread.
+    unsafe impl NSWindowDelegate for PanelController {
+        #[unsafe(method(windowDidResignKey:))]
+        fn window_did_resign_key(&self, _notification: &NSNotification) {
+            with_panel(|panel| {
+                if panel.dismiss_on_blur.get() {
+                    panel.close();
+                }
+            });
+        }
+    }
 
     // SAFETY: AppKit validates menu items on the main thread using this signature.
     unsafe impl NSMenuItemValidation for PanelController {
