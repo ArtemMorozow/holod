@@ -188,6 +188,17 @@ impl StatusMenu {
         if let Some(updater) = &status_menu.updater {
             updater.add_menu_item(mtm, &menu);
         }
+        // SAFETY: PanelController implements showAbout: and outlives the menu.
+        unsafe {
+            let about = NSMenuItem::initWithTitle_action_keyEquivalent(
+                mtm.alloc(),
+                &NSString::from_str("About Holod"),
+                Some(sel!(showAbout:)),
+                &empty,
+            );
+            about.setTarget(Some(controller));
+            menu.addItem(&about);
+        }
         menu.addItem(&NSMenuItem::separatorItem(mtm));
         // SAFETY: NSApplication implements terminate: and outlives the menu.
         unsafe {
@@ -456,6 +467,25 @@ impl SearchPanel {
         self.shortcuts.edit(self.controller.mtm());
     }
 
+    fn show_about(&self) {
+        if self.is_showing_dialog() {
+            return;
+        }
+        self.close();
+        let mtm = self.controller.mtm();
+        let alert = NSAlert::new(mtm);
+        alert.setMessageText(&NSString::from_str("Holod"));
+        alert.setInformativeText(&NSString::from_str(concat!(
+            "Version ",
+            env!("CARGO_PKG_VERSION"),
+            "\n\n",
+            "Find and switch between open windows on your Mac using the keyboard."
+        )));
+        alert.addButtonWithTitle(&NSString::from_str("OK"));
+        NSApplication::sharedApplication(mtm).activate();
+        alert.runModal();
+    }
+
     fn is_showing_dialog(&self) -> bool {
         self.shortcuts.is_editing()
             || NSApplication::sharedApplication(self.controller.mtm())
@@ -707,6 +737,11 @@ define_class!(
         #[unsafe(method(changeShortcut:))]
         fn change_shortcut(&self, _sender: &NSMenuItem) {
             DispatchQueue::main().exec_async(|| with_panel(SearchPanel::edit_shortcut));
+        }
+
+        #[unsafe(method(showAbout:))]
+        fn show_about(&self, _sender: &NSMenuItem) {
+            DispatchQueue::main().exec_async(|| with_panel(SearchPanel::show_about));
         }
 
         #[unsafe(method(startAtLogin:))]
