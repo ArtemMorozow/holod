@@ -36,6 +36,12 @@ rm "$p12"
 unset keychain_password HOLOD_SIGN_P12_BASE64 HOLOD_SIGN_P12_PASSWORD HOLOD_NOTARY_KEY
 
 (umask 022; HOLOD_SIGN_KEYCHAIN="$keychain" ./packaging/macos/build.sh)
+if [[ ! ${HOLOD_RELEASE_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]]; then
+    echo 'Set HOLOD_RELEASE_TEAM_ID to the Apple Developer Team ID used for Holod releases.' >&2
+    exit 1
+fi
+requirement="anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"$HOLOD_RELEASE_TEAM_ID\""
+codesign --verify --strict -R="$requirement" dist/Holod.app
 image="dist/holod-${HOLOD_RELEASE_TAG#v}-macos-arm64.dmg"
 xcrun notarytool submit "$image" --key "$notary_key" --key-id "$HOLOD_NOTARY_KEY_ID" \
     --issuer "$HOLOD_NOTARY_ISSUER_ID" --wait --timeout 40m

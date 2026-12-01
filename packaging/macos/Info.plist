@@ -16,6 +16,18 @@
     <string>APPL</string>
     <key>LSMinimumSystemVersion</key>
     <string>26.0</string>
+    <key>SUFeedURL</key>
+    <string>https://github.com/ArtemMorozow/holod/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>NnsQQqX5hh7ADFNEOCwHMe0DqL/24E17MEykJvqW/iM=</string>
+    <key>SUVerifyUpdateBeforeExtraction</key>
+    <true/>
+    <key>SURequireSignedFeed</key>
+    <true/>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
+    <key>SUAutomaticallyUpdate</key>
+    <false/>
     <key>LSUIElement</key>
     <true/>
     <key>NSHighResolutionCapable</key>
