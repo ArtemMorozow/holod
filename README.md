@@ -18,7 +18,15 @@ If macOS blocks an ad hoc-signed build, try opening it once, then go to **System
 
 ## Update
 
-Download the new DMG from GitHub Releases. Choose **Quit Holod** from the snowflake menu, open the DMG, and drag Holod to **Applications**. Click **Replace** in Finder, then open Holod from Applications. If macOS prompts for permission again after the local signature changes, open **Accessibility** settings. If needed, remove the old Holod entry, add `/Applications/Holod.app`, and relaunch the app.
+While Holod is running, Sparkle periodically checks stable GitHub releases. When a newer version is available, choose to install and relaunch or postpone. To check now, choose **Check for Updates…** from the snowflake menu.
+
+For older copies without this menu item (including the published 0.1.6), install the first update-enabled release once from its DMG. To test your current checkout on this Mac, run:
+
+```sh
+./packaging/macos/install-local.swift
+```
+
+The script builds and verifies the app before quitting Holod, replaces `/Applications/Holod.app`, and launches the new copy. It requires write access to Applications. The script selects the sole valid Apple Development identity. If several are available, set `HOLOD_SIGN_IDENTITY` to the desired fingerprint. Switching from ad hoc signing may require granting Accessibility once more. Use the same signing identity for subsequent local installs. For continuity between public releases, sign them with Developer ID from the same team.
 
 ## Build
 
@@ -48,11 +56,13 @@ git tag -a v0.1.7 -m "Holod 0.1.7" origin/main
 git push origin refs/tags/v0.1.7
 ```
 
-The default is ad hoc signing. For Developer ID signing and notarization, add these values under **Settings → Secrets and variables → Actions**.
+Every release also publishes a signed `appcast.xml` with the DMG. Set the Actions secret `HOLOD_SPARKLE_PRIVATE_KEY` to the Sparkle private key matching `SUPublicEDKey` in `packaging/macos/Info.plist`. The maintainer's Keychain account is `io.github.artemmorozow.holod`. Keep that key across releases. Sparkle verifies both the feed and the update before installation.
+
+Public releases require Developer ID signing and notarization. Add these values under **Settings → Secrets and variables → Actions**.
 
 | Name | Type | Value |
 | --- | --- | --- |
-| `HOLOD_NOTARIZE` | Variable | `true` |
+| `HOLOD_RELEASE_TEAM_ID` | Variable | Apple Developer Team ID for Holod releases |
 | `HOLOD_SIGN_IDENTITY` | Variable | Developer ID Application certificate name or SHA-1 fingerprint |
 | `HOLOD_SIGN_P12_BASE64` | Secret | Base64-encoded `.p12` certificate with its private key |
 | `HOLOD_SIGN_P12_PASSWORD` | Secret | `.p12` export password |
